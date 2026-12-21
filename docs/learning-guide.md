@@ -1,0 +1,9 @@
+# Follow one question through UniMind
+
+1. **ingest.py** — Run the CLI on the sample. Compare pages() output with ingest(). Each Chunk carries subject, SHA-256 document identifier, original filename, one-based page, stable chunk ID and text. A 120-word window advances by 100 words. The 20 repeated words retain context near a cut. The loop restarts on every page so citations stay precise.
+2. **retrieval.py** — Trace search() with “overfitting”. It restricts candidates to the subject before scoring. Keyword cosine counts shared unique tokens divided by the geometric mean of set sizes. Semantic search takes the dot product of unit vectors, equal to cosine similarity. Its 0.32 cutoff is a heuristic. Inspect test_retrieval.py for a controlled vector example.
+3. **rag.py** — Follow grounded() from retrieved chunks to temporary IDs S1, S2 and S3. Only these excerpts enter the evidence field. Pydantic checks reply shape. Try changing a quote while keeping its ID in test_rag.py. Validation checks text inclusion but cannot establish entailment or relevance.
+4. **models.py** — Ollama.ask() sends JSON to the local service. FakeModel consumes scripted decisions and records calls. It lets you examine prompts without downloading weights.
+5. **agent.py** — Compare the fixed retrieve-then-answer sequence with run_agent(). Every decision sees prior results. Inspect TOOLS, the strict argument schemas, repetition checks and the three-iteration range. Python builds the schedule from UI limits. Session.approve() accepts only the pending immutable draft and clears it after saving.
+6. **app.py** — Follow session_state across Streamlit reruns. Changing the goal or subject invalidates the pending proposal. test_app.py drives the actual widgets and checks the save boundary.
+7. **evaluate.py** — Inspect the expected page beside each question. Run the keyword baseline first, then compare errors after enabling MiniLM. Use a separate development set for experiments.
