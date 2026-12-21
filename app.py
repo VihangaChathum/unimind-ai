@@ -1,0 +1,134 @@
+import streamlit as st
+
+from agent import run_agent
+from ingest import ingest, sample
+from models import Ollama
+from rag import ABSTAIN, grounded
+from retrieval import local_encoder, search
+
+st.set_page_config(page_title="UniMind", page_icon="📚")
+st.title("UniMind")
+st.caption("Study your lecture notes • PDF page references • Session only")
+state = st.session_state
+library = state.setdefault("library", {})
+subject = st.sidebar.selectbox(
+    "Subject", ["Machine Learning", "Databases", "Networks", "Other"]
+)
+if subject == "Other":
+    subject = st.sidebar.text_input("Subject name").strip()
+    if not subject:
+        st.stop()
+docs = library.setdefault(subject, {})
+
+
+def add(data, name):
+    try:
+        parts, missing = ingest(data, name, subject)
+        docs[parts[0].document] = (parts, missing)
+    except ValueError as exc:
+        st.error(str(exc))
+
+
+if st.sidebar.button("Load synthetic sample"):
+    add(sample(), "sample.pdf")
+with st.sidebar.form("upload", clear_on_submit=True):
+    file = st.file_uploader("Text PDF • up to 10 MiB", type="pdf")
+    if st.form_submit_button("Add to subject") and file:
+        add(file.getvalue(), file.name)
+chunks = []
+for parts, missing in docs.values():
+    chunks.extend(parts)
+    st.sidebar.text(parts[0].filename)
+    if missing:
+        st.sidebar.warning(f"Unreadable PDF pages skipped {missing}")
+semantic = st.sidebar.checkbox("Semantic search")
+mode = st.radio(
+    "Study mode",
+    ["Search Only", "Answer", "Summary", "Quiz", "Study agent"],
+    horizontal=True,
+)
+model = Ollama(st.sidebar.text_input("Local Ollama model", "qwen2.5:3b"))
+query = st.text_input("Question or topic", placeholder="What is overfitting?")
+
+
+def evidence(c):
+    st.text(f"{c.filename} • PDF page {c.page}")
+    st.text(c.text)
+
+
+if mode == "Study agent":
+    days = st.number_input("Available days", 1, 30, 3)
+    minutes = st.number_input("Minutes per day", 1, 240, 30)
+    context = (subject, tuple(docs), query, days, minutes, model.name, semantic)
+    if state.get("context") != context:
+        state.pop("session", None)
+        state.context = context
+else:
+    state.pop("session", None)
+if st.button("Run", type="primary"):
+    if not chunks or not query.strip():
+        st.info("Add notes and enter a question or topic.")
+        st.stop()
+    encoder = None
+    if semantic:
+        try:
+            encoder = st.cache_resource(local_encoder)()
+        except (ImportError, OSError, RuntimeError, ValueError) as exc:
+            st.text(str(exc))
+            st.error(
+                "Install requirements-semantic.txt and download MiniLM, or turn off semantic search."
+            )
+            st.stop()
+    try:
+        if mode == "Study agent":
+            state.session = run_agent(
+                model, query, chunks, subject, days, minutes, encoder
+            )
+            state.version = state.get("version", 0) + 1
+        elif mode == "Search Only":
+            hits = search(chunks, subject, query, encoder=encoder)
+            if not hits:
+                st.info(ABSTAIN)
+            for c in hits:
+                evidence(c)
+        else:
+            result = grounded(mode, query, chunks, subject, model, encoder)
+            if not result:
+                st.info(ABSTAIN)
+            else:
+                reply, sources = result
+                if mode == "Quiz":
+                    st.text(reply.question)
+                area = (
+                    st.expander("Reveal answer") if mode == "Quiz" else st.container()
+                )
+                with area:
+                    for item in reply.items:
+                        st.text(item.answer)
+                        evidence(sources[item.source])
+                    st.caption(
+                        "Check relevance yourself. A matching quote does not prove the claim."
+                    )
+    except RuntimeError as exc:
+        st.error(str(exc))
+
+if mode == "Study agent":
+    saved = state.setdefault("tasks", {}).setdefault(subject, [])
+    session = state.get("session")
+    if session:
+        st.subheader("Tool trace")
+        st.json(session.trace)
+        st.text(session.status)
+        if session.pending:
+            shown = session.pending
+            st.subheader("Review draft")
+            st.text(shown.title)
+            if st.button("Approve and save this task", key=f"approve-{state.version}"):
+                session.approve(shown, saved)
+                st.rerun()
+            if st.button("Discard"):
+                session.pending = None
+                st.rerun()
+    st.subheader("Saved this session")
+    for title in saved:
+        st.text(title)
