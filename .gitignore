@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+*.pdf
+notes/
+private/
+models/
+.cache/
+.env*
+tmp/
+.venv*/
