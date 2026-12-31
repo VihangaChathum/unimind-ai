@@ -176,7 +176,7 @@ Run these commands from the repository root after installing the base dependenci
 
 The full suite covers PDF errors and metadata, overlap, subject isolation, retrieval, abstention, citation checks, agent limits and approval. [Streamlit AppTest](test_app.py) runs the actual entry point, including the Ollama outage fallback. [GitHub Actions](.github/workflows/tests.yml) runs tests and keyword evaluation on pushes and pull requests using Python 3.12.
 
-**Verification scope.** The local suite passed 12 tests. Tests use scripted model decisions and controlled vectors. Live Ollama generation was unavailable during verification. Windows Application Control blocked the Torch DLL, so no MiniLM scores are reported.
+**Verification scope.** The local suite passed 14 tests. Tests use scripted model decisions and controlled vectors. Live Ollama generation was unavailable during verification. Windows Application Control blocked the Torch DLL, so no MiniLM scores are reported.
 
 ### Synthetic retrieval results
 
