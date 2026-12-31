@@ -55,6 +55,8 @@ Try **gradient descent** for page 1, **cosine similarity** for page 3 or **recal
 
 Select **Machine Learning**, **Databases**, **Networks** or **Other** for a custom subject. Choose a text-based PDF up to **10 MiB** and click **Add to subject**. Repeat for more files. Confirm the filenames in the sidebar before asking a question. Adding identical PDF bytes twice to one subject replaces the existing entry.
 
+The sidebar counts PDFs and readable pages for the selected subject. Overlapping chunks on the same page count once.
+
 | Study mode | Example input | What you get | Requires Ollama |
 |---|---|---|---|
 | Search Only | What is overfitting? | Up to three matching excerpts with filenames and pages | No |

@@ -35,6 +35,9 @@ with st.sidebar.form("upload", clear_on_submit=True):
     file = st.file_uploader("Text PDF • up to 10 MiB", type="pdf")
     if st.form_submit_button("Add to subject") and file:
         add(file.getvalue(), file.name)
+if docs:
+    page_count = sum(len({c.page for c in parts}) for parts, _ in docs.values())
+    st.sidebar.caption(f"PDFs {len(docs)} • Readable pages {page_count}")
 chunks = []
 for parts, missing in docs.values():
     chunks.extend(parts)
