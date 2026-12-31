@@ -61,6 +61,8 @@ Click **Remove PDF** under a filename to forget it in this subject. Your origina
 
 In **Search Only**, adjust **Maximum results** from 1 to 10. The default is three. Other study modes keep their own retrieval limit.
 
+Keyword results list **Matched terms** so you can see which words contributed to the score. Semantic search uses vector similarity and omits this list.
+
 | Study mode | Example input | What you get | Requires Ollama |
 |---|---|---|---|
 | Search Only | What is overfitting? | Matching excerpts with filenames and pages | No |

@@ -4,7 +4,7 @@ from agent import run_agent
 from ingest import ingest, sample
 from models import Ollama
 from rag import ABSTAIN, grounded
-from retrieval import local_encoder, search
+from retrieval import local_encoder, search, tokens
 
 st.set_page_config(page_title="UniMind", page_icon="📚")
 st.title("UniMind")
@@ -103,6 +103,9 @@ if st.button("Run", type="primary"):
                 st.info(ABSTAIN)
             for c in hits:
                 evidence(c)
+                if not semantic:
+                    shared = sorted(tokens(query) & tokens(c.text))
+                    st.text("Matched terms: " + ", ".join(shared))
         else:
             result = grounded(mode, query, chunks, subject, model, encoder)
             if not result:
