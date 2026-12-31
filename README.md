@@ -59,9 +59,11 @@ The sidebar counts PDFs and readable pages for the selected subject. Overlapping
 
 Click **Remove PDF** under a filename to forget it in this subject. Your original file, other subjects and approved tasks remain unchanged.
 
+In **Search Only**, adjust **Maximum results** from 1 to 10. The default is three. Other study modes keep their own retrieval limit.
+
 | Study mode | Example input | What you get | Requires Ollama |
 |---|---|---|---|
-| Search Only | What is overfitting? | Up to three matching excerpts with filenames and pages | No |
+| Search Only | What is overfitting? | Matching excerpts with filenames and pages | No |
 | Answer | What does gradient descent minimize? | Quoted answers with source passages | Yes |
 | Summary | Cosine similarity | Up to three relevant extracts with citations | Yes |
 | Quiz | Recall | One question. Expand **Reveal answer** to see the answer and evidence | Yes |

@@ -57,6 +57,8 @@ mode = st.radio(
     ["Search Only", "Answer", "Summary", "Quiz", "Study agent"],
     horizontal=True,
 )
+if mode == "Search Only":
+    result_limit = st.sidebar.slider("Maximum results", 1, 10, 3)
 model = Ollama(st.sidebar.text_input("Local Ollama model", "qwen2.5:3b"))
 query = st.text_input("Question or topic", placeholder="What is overfitting?")
 
@@ -96,7 +98,7 @@ if st.button("Run", type="primary"):
             )
             state.version = state.get("version", 0) + 1
         elif mode == "Search Only":
-            hits = search(chunks, subject, query, encoder=encoder)
+            hits = search(chunks, subject, query, k=result_limit, encoder=encoder)
             if not hits:
                 st.info(ABSTAIN)
             for c in hits:
