@@ -57,6 +57,8 @@ Select **Machine Learning**, **Databases**, **Networks** or **Other** for a cust
 
 The sidebar counts PDFs and readable pages for the selected subject. Overlapping chunks on the same page count once.
 
+Click **Remove PDF** under a filename to forget it in this subject. Your original file, other subjects and approved tasks remain unchanged.
+
 | Study mode | Example input | What you get | Requires Ollama |
 |---|---|---|---|
 | Search Only | What is overfitting? | Up to three matching excerpts with filenames and pages | No |

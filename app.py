@@ -42,6 +42,13 @@ chunks = []
 for parts, missing in docs.values():
     chunks.extend(parts)
     st.sidebar.text(parts[0].filename)
+    st.sidebar.button(
+        "Remove PDF",
+        key=f"remove-{subject}-{parts[0].document}",
+        on_click=docs.pop,
+        args=(parts[0].document, None),
+        help="Remove this file from the current subject for this session.",
+    )
     if missing:
         st.sidebar.warning(f"Unreadable PDF pages skipped {missing}")
 semantic = st.sidebar.checkbox("Semantic search")
