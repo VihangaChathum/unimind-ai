@@ -106,3 +106,15 @@ def test_bookmarks():
     app.selectbox[0].select("Machine Learning").run()
     button(app, "Remove PDF")
     assert not app.exception and not app.session_state["bookmarks"]["Machine Learning"]
+
+
+def test_checklist():
+    app = AppTest.from_file("app.py", default_timeout=30).run()
+    app.session_state["tasks"] = {"Machine Learning": ["Review", "Review"]}
+    app.radio[0].set_value("Study agent").run()
+    next(c for c in app.checkbox if c.label == "Completed task 2").check().run()
+    assert app.session_state["completed"]["Machine Learning"] == {1}
+    app.radio[0].set_value("Search Only").run()
+    app.radio[0].set_value("Study agent").run()
+    next(c for c in app.checkbox if c.label == "Completed task 2").uncheck().run()
+    assert not app.session_state["completed"]["Machine Learning"]

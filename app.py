@@ -247,5 +247,14 @@ if mode == "Study agent":
                 session.pending = None
                 st.rerun()
     st.subheader("Saved this session")
-    for title in saved:
+    completed = state.setdefault("completed", {}).setdefault(subject, set())
+    for index, title in enumerate(saved):
         st.text(title)
+        if st.checkbox(
+            f"Completed task {index + 1}",
+            value=index in completed,
+            key=f"done-{subject}-{index}",
+        ):
+            completed.add(index)
+        else:
+            completed.discard(index)
