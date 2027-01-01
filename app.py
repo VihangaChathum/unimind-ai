@@ -258,3 +258,10 @@ if mode == "Study agent":
             completed.add(index)
         else:
             completed.discard(index)
+    if saved:
+        st.progress(
+            len(completed) / len(saved),
+            text=f"{len(completed)} of {len(saved)} tasks completed",
+        )
+    else:
+        st.caption("Approve a draft to start your checklist.")
