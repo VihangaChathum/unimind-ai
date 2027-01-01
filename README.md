@@ -79,6 +79,10 @@ Choose **Study agent** with notes loaded. Set **Available days** (1–30) and **
 
 If **Review draft** appears, read the exact title. Choose **Approve and save this task** to add it to **Saved this session**, or **Discard** to reject it. Running again replaces the previous proposal. Changing the goal, subject or study budget clears the pending draft.
 
+### Revision tools
+
+Select multiple PDFs in the upload dialog to add them together. A bad file is identified by name and does not prevent the remaining files from loading.
+
 ### Privacy and storage
 
 UniMind is a single-student app. The [Streamlit configuration](.streamlit/config.toml) binds it to the local computer. Notes, results and approved tasks are temporary. Reloading the tab or restarting the server can clear them. Copy anything you want to keep. Subject filtering organizes notes and provides no login or access control.
@@ -176,7 +180,7 @@ Run these commands from the repository root after installing the base dependenci
 
 The full suite covers PDF errors and metadata, overlap, subject isolation, retrieval, abstention, citation checks, agent limits and approval. [Streamlit AppTest](test_app.py) runs the actual entry point, including the Ollama outage fallback. [GitHub Actions](.github/workflows/tests.yml) runs tests and keyword evaluation on pushes and pull requests using Python 3.12.
 
-**Verification scope.** The local suite passed 14 tests. Tests use scripted model decisions and controlled vectors. Live Ollama generation was unavailable during verification. Windows Application Control blocked the Torch DLL, so no MiniLM scores are reported.
+**Verification scope.** The local suite passed the offline tests. Tests use scripted model decisions and controlled vectors. Live Ollama generation was unavailable during verification. Windows Application Control blocked the Torch DLL, so no MiniLM scores are reported.
 
 ### Synthetic retrieval results
 

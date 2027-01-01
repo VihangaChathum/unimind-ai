@@ -26,15 +26,19 @@ def add(data, name):
         parts, missing = ingest(data, name, subject)
         docs[parts[0].document] = (parts, missing)
     except ValueError as exc:
+        st.text(name)
         st.error(str(exc))
 
 
 if st.sidebar.button("Load synthetic sample"):
     add(sample(), "sample.pdf")
 with st.sidebar.form("upload", clear_on_submit=True):
-    file = st.file_uploader("Text PDF • up to 10 MiB", type="pdf")
-    if st.form_submit_button("Add to subject") and file:
-        add(file.getvalue(), file.name)
+    files = st.file_uploader(
+        "Text PDFs • up to 10 MiB each", type="pdf", accept_multiple_files=True
+    )
+    if st.form_submit_button("Add to subject"):
+        for file in files:
+            add(file.getvalue(), file.name)
 if docs:
     page_count = sum(len({c.page for c in parts}) for parts, _ in docs.values())
     st.sidebar.caption(f"PDFs {len(docs)} • Readable pages {page_count}")
