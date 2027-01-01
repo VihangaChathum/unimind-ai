@@ -55,6 +55,18 @@ for parts, missing in docs.values():
     )
     if missing:
         st.sidebar.warning(f"Unreadable PDF pages skipped {missing}")
+selected = None
+if len(docs) > 1:
+    selected = st.sidebar.selectbox(
+        "Source PDF",
+        [None, *docs],
+        format_func=lambda key: (
+            "All PDFs" if key is None else f"{docs[key][0][0].filename} ({key[:8]})"
+        ),
+        key=f"source-{subject}-{tuple(docs)}",
+    )
+    if selected is not None:
+        chunks = docs[selected][0]
 semantic = st.sidebar.checkbox("Semantic search")
 mode = st.radio(
     "Study mode",
@@ -75,7 +87,16 @@ def evidence(c):
 if mode == "Study agent":
     days = st.number_input("Available days", 1, 30, 3)
     minutes = st.number_input("Minutes per day", 1, 240, 30)
-    context = (subject, tuple(docs), query, days, minutes, model.name, semantic)
+    context = (
+        subject,
+        tuple(docs),
+        selected,
+        query,
+        days,
+        minutes,
+        model.name,
+        semantic,
+    )
     if state.get("context") != context:
         state.pop("session", None)
         state.context = context

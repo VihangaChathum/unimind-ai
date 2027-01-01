@@ -83,6 +83,8 @@ If **Review draft** appears, read the exact title. Choose **Approve and save thi
 
 Select multiple PDFs in the upload dialog to add them together. A bad file is identified by name and does not prevent the remaining files from loading.
 
+With multiple files, **Source PDF** restricts retrieval across all modes. The short document hash distinguishes files with the same name.
+
 ### Privacy and storage
 
 UniMind is a single-student app. The [Streamlit configuration](.streamlit/config.toml) binds it to the local computer. Notes, results and approved tasks are temporary. Reloading the tab or restarting the server can clear them. Copy anything you want to keep. Subject filtering organizes notes and provides no login or access control.
