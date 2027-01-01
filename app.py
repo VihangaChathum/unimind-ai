@@ -67,6 +67,20 @@ if len(docs) > 1:
     )
     if selected is not None:
         chunks = docs[selected][0]
+page_range = None
+if chunks and (selected is not None or len(docs) == 1):
+    last_page = max(c.page for c in chunks)
+    if last_page > 1:
+        page_range = st.sidebar.slider(
+            "PDF page range",
+            1,
+            last_page,
+            (1, last_page),
+            key=f"pages-{subject}-{chunks[0].document}",
+        )
+        chunks = [c for c in chunks if page_range[0] <= c.page <= page_range[1]]
+        if not chunks:
+            st.sidebar.info("No readable pages in this range.")
 semantic = st.sidebar.checkbox("Semantic search")
 mode = st.radio(
     "Study mode",
@@ -91,6 +105,7 @@ if mode == "Study agent":
         subject,
         tuple(docs),
         selected,
+        page_range,
         query,
         days,
         minutes,

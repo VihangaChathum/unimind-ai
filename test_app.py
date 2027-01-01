@@ -61,13 +61,23 @@ def test_search_limit_and_explanation():
     app = AppTest.from_file("app.py", default_timeout=30).run()
     button(app, "Load synthetic sample")
     app.text_input[0].set_value("recall overfitting")
-    app.slider[0].set_value(1)
+    next(s for s in app.slider if s.label == "Maximum results").set_value(1)
     button(app, "Run")
     assert sum("PDF page" in t.value for t in app.text) == 1
-    app.slider[0].set_value(2)
+    next(s for s in app.slider if s.label == "Maximum results").set_value(2)
     button(app, "Run")
     assert sum("PDF page" in t.value for t in app.text) == 2
     assert {t.value for t in app.text if t.value.startswith("Matched terms")} == {
         "Matched terms: recall",
         "Matched terms: overfitting",
     }
+
+
+def test_page_filter():
+    app = AppTest.from_file("app.py", default_timeout=30).run()
+    button(app, "Load synthetic sample")
+    app.text_input[0].set_value("overfitting")
+    next(s for s in app.slider if s.label == "PDF page range").set_range(3, 4)
+    button(app, "Run")
+    assert not app.exception and app.info
+    assert not any("PDF page 2" in t.value for t in app.text)

@@ -85,6 +85,8 @@ Select multiple PDFs in the upload dialog to add them together. A bad file is id
 
 With multiple files, **Source PDF** restricts retrieval across all modes. The short document hash distinguishes files with the same name.
 
+With one file in scope, set **PDF page range** to include only the pages you want to study. Both endpoints are included.
+
 ### Privacy and storage
 
 UniMind is a single-student app. The [Streamlit configuration](.streamlit/config.toml) binds it to the local computer. Notes, results and approved tasks are temporary. Reloading the tab or restarting the server can clear them. Copy anything you want to keep. Subject filtering organizes notes and provides no login or access control.
