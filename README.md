@@ -89,6 +89,8 @@ With one file in scope, set **PDF page range** to include only the pages you wan
 
 Search results remain visible during unrelated interactions. Changing the query, filters, study mode or library clears them. Click **Run** to search again.
 
+**Bookmark** saves a search excerpt with its source in **Subject bookmarks** for this session. Bookmarks span all files in that subject, regardless of the active filter. Removing a PDF clears its bookmarks.
+
 ### Privacy and storage
 
 UniMind is a single-student app. The [Streamlit configuration](.streamlit/config.toml) binds it to the local computer. Notes, results and approved tasks are temporary. Reloading the tab or restarting the server can clear them. Copy anything you want to keep. Subject filtering organizes notes and provides no login or access control.

@@ -21,6 +21,23 @@ if subject == "Other":
 docs = library.setdefault(subject, {})
 
 
+marks = state.setdefault("bookmarks", {}).setdefault(subject, {})
+
+
+def toggle_mark(c):
+    if c.id in marks:
+        del marks[c.id]
+    else:
+        marks[c.id] = c
+
+
+def remove_pdf(key):
+    docs.pop(key, None)
+    for chunk_id, c in list(marks.items()):
+        if c.document == key:
+            del marks[chunk_id]
+
+
 def add(data, name):
     try:
         parts, missing = ingest(data, name, subject)
@@ -49,8 +66,8 @@ for parts, missing in docs.values():
     st.sidebar.button(
         "Remove PDF",
         key=f"remove-{subject}-{parts[0].document}",
-        on_click=docs.pop,
-        args=(parts[0].document, None),
+        on_click=remove_pdf,
+        args=(parts[0].document,),
         help="Remove this file from the current subject for this session.",
     )
     if missing:
@@ -180,9 +197,26 @@ if mode == "Search Only" and "hits" in state:
         st.info(ABSTAIN)
     for c in state.hits:
         evidence(c)
+        st.button(
+            "Unbookmark" if c.id in marks else "Bookmark",
+            key=f"mark-{c.id}",
+            on_click=toggle_mark,
+            args=(c,),
+        )
         if not semantic:
             shared = sorted(tokens(query) & tokens(c.text))
             st.text("Matched terms: " + ", ".join(shared))
+
+if marks:
+    with st.expander(f"Subject bookmarks ({len(marks)})"):
+        for marked in marks.values():
+            evidence(marked)
+            st.button(
+                "Remove bookmark",
+                key=f"forget-{marked.id}",
+                on_click=toggle_mark,
+                args=(marked,),
+            )
 
 if mode == "Study agent":
     saved = state.setdefault("tasks", {}).setdefault(subject, [])
