@@ -209,6 +209,17 @@ if mode == "Search Only" and "hits" in state:
 
 if marks:
     with st.expander(f"Subject bookmarks ({len(marks)})"):
+        lines = [f"UniMind | {subject}"]
+        for excerpt in marks.values():
+            lines.append(
+                f"{excerpt.filename} | PDF page {excerpt.page}\n{excerpt.text}"
+            )
+        st.download_button(
+            "Download bookmarks",
+            "\n\n".join(lines).encode("utf-8"),
+            file_name="unimind-bookmarks.txt",
+            mime="text/plain",
+        )
         for marked in marks.values():
             evidence(marked)
             st.button(
