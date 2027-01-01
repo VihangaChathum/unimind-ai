@@ -81,3 +81,14 @@ def test_page_filter():
     button(app, "Run")
     assert not app.exception and app.info
     assert not any("PDF page 2" in t.value for t in app.text)
+
+
+def test_results_refresh():
+    app = AppTest.from_file("app.py", default_timeout=30).run()
+    button(app, "Load synthetic sample")
+    app.text_input[0].set_value("recall")
+    button(app, "Run")
+    app.run()
+    assert app.session_state["hits"][0].page == 4
+    app.text_input[0].set_value("overfitting").run()
+    assert "hits" not in app.session_state

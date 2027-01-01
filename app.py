@@ -117,7 +117,22 @@ if mode == "Study agent":
         state.context = context
 else:
     state.pop("session", None)
+search_key = (
+    subject,
+    tuple((key, parts[0].filename) for key, (parts, _) in docs.items()),
+    selected,
+    page_range,
+    query,
+    semantic,
+    mode,
+)
+if mode == "Search Only":
+    search_key += (result_limit,)
+if state.get("search_key") != search_key:
+    state.pop("hits", None)
+    state.search_key = search_key
 if st.button("Run", type="primary"):
+    state.pop("hits", None)
     if not chunks or not query.strip():
         st.info("Add notes and enter a question or topic.")
         st.stop()
@@ -138,14 +153,7 @@ if st.button("Run", type="primary"):
             )
             state.version = state.get("version", 0) + 1
         elif mode == "Search Only":
-            hits = search(chunks, subject, query, k=result_limit, encoder=encoder)
-            if not hits:
-                st.info(ABSTAIN)
-            for c in hits:
-                evidence(c)
-                if not semantic:
-                    shared = sorted(tokens(query) & tokens(c.text))
-                    st.text("Matched terms: " + ", ".join(shared))
+            state.hits = search(chunks, subject, query, k=result_limit, encoder=encoder)
         else:
             result = grounded(mode, query, chunks, subject, model, encoder)
             if not result:
@@ -166,6 +174,15 @@ if st.button("Run", type="primary"):
                     )
     except RuntimeError as exc:
         st.error(str(exc))
+
+if mode == "Search Only" and "hits" in state:
+    if not state.hits:
+        st.info(ABSTAIN)
+    for c in state.hits:
+        evidence(c)
+        if not semantic:
+            shared = sorted(tokens(query) & tokens(c.text))
+            st.text("Matched terms: " + ", ".join(shared))
 
 if mode == "Study agent":
     saved = state.setdefault("tasks", {}).setdefault(subject, [])
